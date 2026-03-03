@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>HealthLm</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  <script type="text/babel">
+    // ==== Utility ====
+    const randomInt = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const randomItem = (arr) => arr[randomInt(0, arr.length - 1)];
+    const padStart = (num, len = 2, pad = '0') => String(num).padStart(len, pad);
+
+    // ==== Names ====
+    const firstNames = [
+      "Aarav","Vivek","Rohan","Arjun","Krishna","Yash","Ravi","Ajay","Vijay","Shiv",
+      "Ramesh","Anil","Mohan","Sanjay","Rajat","Vikram","Nikhil","Arvind","Gaurav","Prakash",
+      "Suresh","Rakesh","Manish","Ajit","Vijender","Shekhar","Naveen","Rohit","Vijay","Rohin",
+      "Puneet","Kiran","Rohini","Anita","Shilpa","Nidhi","Deepika","Rachna","Salman","Ayesha",
+      "Rajesh","Mukesh","Vijayalakshmi","Sunita","Priya","Meera","Anjali","Swati","Deepak","Rekha"
+    ];
+    const lastNames = [
+      "Patel","Sharma","Kumar","Wadhwa","Singh","Kapoor","Reddy","Chaudhary","Das",
+      "Bagchi","Mitra","Bose","Ghosh","Nair","Sengupta","Desai","Jain","Mehta","Chatterjee",
+      "Iyer","Nagar","Rao","Mohan","Reddy","Chaudhary","Das","Bagchi","Mitra","Bose","Chatterjee",
+      "Sharma","Kumar","Wadhwa","Singh","Kapoor","Reddy","Chaudhary","Das","Bagchi","Mitra",
+      "Patel","Sharma","Kumar","Wadhwa","Singh","Kapoor","Reddy","Chaudhary","Das","Bagchi"
+    ];
+
+    // ==== Specializations (60) ====
+    const specializations = [
+      "Allergist","Angiologist","Cardiologist","Dermatologist","Dentist","Endocrinologist","Gastroenterologist","Geriatrician",
+      "Hepatologist","Infectious Disease Specialist","Immunologist","Nephrologist","Neurologist","Obstetrician","Oncologist",
+      "Ophthalmologist","Orthopedic Surgeon","Pediatrician","Pulmonologist","Radiologist","Rheumatologist","Sleep Specialist",
+      "Speech Therapist","Surgeon","Thoracic Surgeon","Urologist","Vascular Surgeon","Acupuncturist","Allergy Specialist",
+      "Anesthesiologist","Bariatric Surgeon","Cardiovascular Surgeon","Critical Care Specialist","Dermatologic Surgeon",
+      "Emergency Medicine","Family Medicine","Interventional Radiologist","Mental Health Counselor","Nephrology Surgeon",
+      "Neuromuscular Specialist","Obstetrician Gynecologist","Oncologic Surgeon","Pain Management","Pathology Specialist",
+      "Pediatric Cardiologist","Pediatric Dentist","Psychiatrist","Radiation Oncologist","Rehabilitation Specialist",
+      "Rheumatology Surgeon","Sleep Medicine","Sports Medicine","Thoracic Oncology","Urology Oncology","Vascular Interventionalist",
+      "Weight Loss Surgeon","Geriatric Oncologist","Palliative Care Specialist","Reproductive Endocrinologist","Sleep Medicine Specialist"
+    ];
+
+    // ==== Full Addresses ====
+    const addresses = [
+      "Apollo Gleneagles, Canal Circular Road, Kolkata, West Bengal, India",
+      "City Hospital, 123 Main St, Mumbai, Maharashtra, India",
+      "CarePlus Center, 456 Health Ave, Bangalore, Karnataka, India",
+      "Heart Institute, 789 Cardiac Rd, Delhi, Delhi, India",
+      "Neuro Center, 101 Neurology Lane, Hyderabad, Telangana, India",
+      "Skin Care Hospital, 202 Dermatology Blvd, Chennai, Tamil Nadu, India",
+      "Eye Clinic, 303 Vision St, Pune, Maharashtra, India",
+      "Specialty Clinic, 404 Wellness Rd, Ahmedabad, Gujarat, India",
+      "Medicity Hospital, 505 Healing Path, Jaipur, Rajasthan, India",
+      "Healthcare Centre, 606 Care Street, Lucknow, Uttar Pradesh, India"
+    ];
+
+    // ==== Generate Database (300 doctors) ====
+    function generateDatabase() {
+      const doctors = [];
+      const degreeOptions = ["MBBS, MD","MBBS, MS","FRCS, DO","BDS, MD","MD, PhD"];
+      const dayOptions = [
+        "Mon, Wed, Fri","Tue, Thu, Sat","Sun, Mon","Tue, Wed","Thu, Fri, Sat","Mon, Tue, Wed"
+      ];
+      specializations.forEach(spec => {
+        for (let i = 0; i < 5; i++) {
+          const fname = randomItem(firstNames);
+          const lname = randomItem(lastNames);
+          const id = `${fname}${lname}${randomInt(100,999)}`;
+          const startHour = randomInt(1,12);
+          const duration = randomInt(1,3);
+          const endHour = startHour + duration;
+          const amPm = startHour < 12 ? "AM" : "PM";
+          const startH = padStart(startHour);
+          const endH = padStart(endHour > 12 ? endHour - 12 : endHour);
+          const chamber_time = `${startH}:00 ${amPm} - ${endH}:00 ${amPm}`;
+          const degrees = randomItem(degreeOptions);
+          const available_days = randomItem(dayOptions);
+          const max_patients = randomInt(15,30);
+          const booked_patients = randomInt(0, max_patients);
+          const chamber_location = randomItem(addresses);
+          const degree_details = `Dr. ${fname} ${lname} holds a ${degrees.toLowerCase()} with distinction in ${spec.toLowerCase()}.`;
+          const experience_details = `${randomInt(5,30)}+ years of extensive clinical practice, former Head of Department at ${randomItem(addresses)}.`;
+          doctors.push({
+            id,
+            name: `${fname} ${lname}`,
+            specialization: spec,
+            experience_years: randomInt(5,30),
+            degree_details: degree_details,
+            experience_details: experience_details,
+            cv_summary: `Dr. ${fname} ${lname} is a specialist in ${spec.toLowerCase()} with ${randomInt(5,30)} years of experience.`,
+            fee: `$${randomInt(100,250)}`,
+            chamber_location: chamber_location,
+            degrees: degrees,
+            available_days: available_days,
+            chamber_time: chamber_time,
+            max_patients: max_patients,
+            booked_patients: booked_patients
+          });
+        }
+      });
+      return doctors;
+    }
+
+    // ==== App Component ====
+    function App() {
+      const [specializationsList, setSpecializationsList] = React.useState(specializations);
+      const [selectedSpec, setSelectedSpec] = React.useState("");
+      const [doctors, setDoctors] = React.useState([]);
+      const [filteredDoctors, setFilteredDoctors] = React.useState([]);
+      const [selectedDoctor, setSelectedDoctor] = React.useState(null);
+      const [appointments, setAppointments] = React.useState([]);
+      const [historyList, setHistoryList] = React.useState([]);
+      const [formData, setFormData] = React.useState({
+        patientName: "",
+        age: "",
+        gender: "",
+        disease: "",
+        date: "",
+        time: "",
+        payment: ""
+      });
+      const [showSuccess, setShowSuccess] = React.useState(false);
+
+      React.useEffect(() => {
+        const db = generateDatabase();
+        setDoctors(db);
+        setSelectedSpec(specializationsList[0]);
+      }, []);
+
+      React.useEffect(() => {
+        const selectEl = document.getElementById('specialization-select');
+        if (selectEl) {
+          specializationsList.forEach(spec => {
+            const opt = document.createElement('option');
+            opt.value = spec;
+            opt.textContent = spec;
+            selectEl.appendChild(opt);
+          });
+        }
+      }, [specializationsList]);
+
+      React.useEffect(() => {
+        if (selectedSpec) {
+          const filtered = doctors.filter(d => d.specialization === selectedSpec);
+          setFilteredDoctors(filtered);
+        } else {
+          setFilteredDoctors([]);
+        }
+      }, [selectedSpec, doctors]);
+
+      const bookSeat = (docId) => {
+        const doc = doctors.find(d => d.id === docId);
+        if (doc && selectedSpec) {
+          setSelectedDoctor(doc);
+        }
+      };
+
+      const handleChange = (e) => {
+        const { name, value } = e.target;
+        setFormData(prev => ({ ...prev, [name]: value }));
+      };
+
+      const isFormComplete = () => {
+        const fields = [
+          formData.patientName,
+          formData.age,
+          formData.gender,
+          formData.disease,
+          formData.date,
+          formData.time,
+          selectedDoctor,
+          formData.payment
+        ];
+        return fields.every(Boolean);
+      };
+
+      const handleSubmit = (e) => {
+        e.preventDefault();
+        if (!isFormComplete()) return;
+
+        const newAppointment = {
+          ...formData,
+          doctor: {
+            name: selectedDoctor.name,
+            specialization: selectedDoctor.specialization,
+            fee: selectedDoctor.fee
+          }
+        };
+        setAppointments(prev => [...prev, newAppointment]);
+        setHistoryList(prev => [...prev, newAppointment]);
+        setShowSuccess(true);
+
+        setSelectedDoctor(null);
+        setFilteredDoctors([]);
+        setSelectedSpec("");
+        setFormData({
+          patientName: "",
+          age: "",
+          gender: "",
+          disease: "",
+          date: "",
+          time: "",
+          payment: ""
+        });
+
+        setTimeout(() => setShowSuccess(false), 4000);
+      };
+
+      const successPopup = (
+        <div
+          className={`fixed top-4 right-4 bg-green-600 text-white text-center px-4 py-2 rounded-lg shadow-lg transition-opacity ${
+            showSuccess ? "opacity-100" : "hidden"
+          }`}
+        >
+          🎉 Your consultant seat booked successfully!
+        </div>
+      );
+
+      const DoctorCard = ({ doctor }) => {
+        const isSelected = selectedDoctor && doctor.id === selectedDoctor.id;
+        const isFullyBooked = doctor.booked_patients === doctor.max_patients;
+        const buttonText = isFullyBooked
+          ? "Fully Booked 🚫"
+          : isSelected
+          ? "Selected ✓"
+          : "Book Seat";
+        const buttonClass = isFullyBooked
+          ? "bg-red-600 text-white cursor-not-allowed opacity-50"
+          : isSelected
+          ? "bg-teal-600 hover:bg-teal-700 text-white"
+          : "bg-blue-600 hover:bg-blue-700 text-white";
+        return (
+          <div
+            className="bg-white rounded-2xl shadow-md p-4 flex flex-col h-full"
+            data-doctor-id={doctor.id}
+          >
+            <h2 className="text-lg font-semibold text-gray-800">{doctor.name}</h2>
+            <span className="text-sm text-green-600 mt-1">{doctor.degree_details}</span>
+            <p className="text-xs text-slate-600 mt-1">
+              Specialization: {doctor.specialization}
+            </p>
+            <p className="text-xs text-slate-600 mt-1">
+              {doctor.experience_details}
+            </p>
+            <p className="text-sm text-gray-800 mt-2">
+              Fee: {doctor.fee}
+            </p>
+            <p className="text-sm text-gray-800 mt-1">
+              📍 Chamber: {doctor.chamber_location}
+            </p>
+            <p className="text-sm text-gray-800 mt-0.5">
+              Days: {doctor.available_days}
+            </p>
+            <p className="text-sm text-gray-800 mt-0.5">
+              Timing: {doctor.chamber_time}
+            </p>
+            <p className="text-sm text-gray-800 mt-0.5">
+              🎫 Slots Filled: {doctor.booked_patients} / {doctor.max_patients}
+            </p>
+            <button
+              className={`mt-auto self-start btn-book ${buttonClass}`}
+              onClick={() => !isFullyBooked && bookSeat(doctor.id)}
+              disabled={isFullyBooked}
+            >
+              {buttonText}
+            </button>
+          </div>
+        );
+      };
+
+      const HistoryItem = ({ appointment }) => (
+        <li className="p-3 bg-gray-50 rounded-md flex flex-col">
+          <strong>{appointment.doctor.name}</strong> - {appointment.doctor.specialization}
+          <div className="text-sm text-gray-500 mt-1">
+            {appointment.date} {appointment.time}
+          </div>
+          <div className="text-sm text-gray-500">
+            Fee: {appointment.doctor.fee}
+          </div>
+        </li>
+      );
+
+      return (
+        <div className="min-h-screen bg-slate-50 font-poppins">
+          {/* Styles */}
+          <style>{`
+            .font-poppins {font-family: 'Poppins', sans-serif;}
+          `}</style>
+
+          {/* Header */}
+          <header className="bg-white sticky top-0 z-10 shadow">
+            <nav className="max-w-7xl mx-auto flex justify-between items-center py-4 px-6">
+              <div className="flex items-center space-x-2">
+                <span className="text-teal-600 font-bold">✚ HealthLm</span>
+              </div>
+              <div className="flex space-x-4 hidden md:block">
+                <a href="#" className="text-gray-700 hover:text-teal-600">Diseases</a>
+                <a href="#" className="text-gray-700 hover:text-teal-600">Find Doctors</a>
+                <a href="#" className="text-gray-700 hover:text-teal-600">Book Appointment</a>
+              </div>
+              <div className="flex justify-end">
+                {/* Get Started button removed */}
+              </div>
+            </nav>
+          </header>
+
+          {/* Hero */}
+          <section className="bg-gradient-to-br from-teal-800 to-slate-900 text-white py-20">
+            <div className="max-w-3xl mx-auto text-center">
+              <h1 className="text-5xl font-bold">Your Health, Our Priority</h1>
+              <p className="mt-2 text-lg max-w-2xl mx-auto">
+                Find specialized doctors, research symptoms, and book appointments instantly with the world's most trusted health care network.
+              </p>
+            </div>
+          </section>
+
+          {/* Find Best Doctors Section */}
+          <section className="max-w-7xl mx-auto px-4 py-8">
+            <h2 className="text-2xl font-bold text-slate-900 text-center">
+              Find Best Doctors
+            </h2>
+            <div className="text-center mt-2">
+              <div className="border-b-2 border-teal-500 w-12 mx-auto"></div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+              {/* Specialization Dropdown */}
+              <div className="md:col-span-1">
+                <select
+                  id="specialization-select"
+                  className="w-full mb-4 px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                  value={selectedSpec}
+                  onChange={(e) => setSelectedSpec(e.target.value)}
+                >
+                  <option value="">-- Select Consultant --</option>
+                </select>
+              </div>
+
+              {/* Doctor Grid */}
+              <div id="doctor-grid" className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredDoctors.map((doc) => (
+                  <DoctorCard key={doc.id} doctor={doc} />
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Book Your Appointment Section */}
+          <section className="max-w-3xl mx-auto py-8">
+            <h2 className="text-2xl font-bold text-slate-900 text-center">
+              Book Your Appointment
+            </h2>
+            <div className="text-center mt-2">
+              <div className="border-b-2 border-teal-500 w-12 mx-auto"></div>
+            </div>
+
+            <div className="bg-white rounded-lg shadow p-6 space-y-6">
+              <form id="booking-form" className="space-y-6" onSubmit={handleSubmit}>
+                {/* Patient Name */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Patient Name
+                  </label>
+                  <input
+                    type="text"
+                    name="patientName"
+                    required
+                    className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    value={formData.patientName}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                {/* Age */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Age
+                  </label>
+                  <input
+                    type="number"
+                    name="age"
+                    min="0"
+                    required
+                    className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    value={formData.age}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                {/* Gender */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Gender
+                  </label>
+                  <select
+                    name="gender"
+                    required
+                    className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    value={formData.gender}
+                    onChange={handleChange}
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                    <option value="Other">Other</option>
+                  </select>
+                </div>
+
+                {/* Disease Description */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Disease Description
+                  </label>
+                  <textarea
+                    name="disease"
+                    rows="2"
+                    required
+                    className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    value={formData.disease}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                {/* Date */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    name="date"
+                    required
+                    className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    value={formData.date}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                {/* Time */}
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">
+                    Time
+                  </label>
+                  <input
+                    type="time"
+                    name="time"
+                    required
+                    className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    value={formData.time}
+                    onChange={handleChange}
+                  />
+                </div>
+
+                {/* Selected Doctor */}
+                <div className="flex items-start">
+                  <div className="flex flex-col mr-4">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Selected Doctor
+                    </label>
+                    <input
+                      type="text"
+                      readOnly
+                      value={
+                        selectedDoctor
+                          ? `${selectedDoctor.name} (${selectedDoctor.specialization}) - ${selectedDoctor.fee}`
+                          : ""
+                      }
+                      className="w-full px-3 py-2 bg-gray-50 rounded"
+                    />
+                  </div>
+
+                  {/* Payment */}
+                  <div className="ml-4 flex flex-col">
+                    <label className="block text-sm font-medium text-gray-700 mb-1">
+                      Payment
+                    </label>
+                    <select
+                      name="payment"
+                      value={formData.payment}
+                      onChange={handleChange}
+                      className="w-full px-3 py-2 bg-gray-100 rounded focus:outline-none focus:ring-2 focus:ring-teal-500"
+                    >
+                      <option value="">-- Select Payment Method --</option>
+                      <option value="Pay on Consultancy">Pay on Consultancy</option>
+                      <option value="Cash on Consultancy">Cash on Consultancy</option>
+                    </select>
+                  </div>
+                </div>
+
+                {/* Confirm Booking Button */}
+                <div>
+                  <button
+                    type="submit"
+                    className={`
+                      w-full py-2 rounded transition-colors 
+                      ${isFormComplete() ? "bg-teal-600 hover:bg-teal-700 text-white" : "bg-gray-400 cursor-not-allowed"}
+                    `}
+                    disabled={!isFormComplete()}
+                  >
+                    Confirm Booking
+                  </button>
+                </div>
+              </form>
+            </div>
+          </section>
+
+          {/* Appointment History */}
+          <section className="max-w-7xl mx-auto px-4 space-y-4">
+            <h2 className="text-xl font-semibold text-slate-900">
+              Appointment History
+            </h2>
+            <ul id="history-list" className="space-y-2">
+              {historyList.map((appointment, idx) => (
+                <HistoryItem key={idx} appointment={appointment} />
+              ))}
+            </ul>
+          </section>
+
+          {/* Back to Top Button */}
+          <button
+            id="back-top"
+            className="fixed bottom-8 right-8 bg-indigo-600 text-white px-4 py-2 rounded-lg shadow-lg hidden"
+            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          >
+            ↑ Back to Top
+          </button>
+
+          {/* Footer */}
+          <footer className="bg-slate-900 py-4 px-4 text-white">
+            <div className="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between">
+              {/* Left Column */}
+              <div className="flex flex-col">
+                <p className="font-bold mb-1">HealthLm</p>
+                <p className="text-sm">Providing quality medical guidance since 2024.</p>
+              </div>
+              {/* Middle Column */}
+              <div className="text-center">
+                <span className="inline-block">
+                  Privacy Policy | Terms of Service | Contact: support@healthlm.com
+                </span>
+              </div>
+              {/* Right Column */}
+              <p className="text-sm text-right">© 2024 HealthLm Inc. All rights reserved.</p>
+            </div>
+          </footer>
+
+        </div>
+      );
+    }
+
+    ReactDOM.createRoot(document.getElementById("root")).render(<App />);
+  </script>
+</head>
+<body class="bg-gray-100">
+  <div id="root"></div>
+</body>
+</html>
